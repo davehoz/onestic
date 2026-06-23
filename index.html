@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Carrera y Estructura Salarial · Venture · Onestic</title>
+<style>
+  :root{
+    --ink:#002E39;        /* azul petróleo del PDF del Reto */
+    --ink-2:#1f6f7a;      /* teal de apoyo */
+    --bg:#ffffff;
+    --panel:#f4f6f6;
+    --line:#dde3e4;
+    --text:#222b2d;
+    --muted:#5c6b6e;
+    --ok:#1f8a5b;
+    --warn:#c8861a;
+    --bad:#c0392b;
+    --crit:#7d241a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;
+    color:var(--text);background:var(--bg);line-height:1.5;
+  }
+  header.hero{
+    background:var(--ink);color:#fff;padding:40px 32px 34px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9fc2c8;margin:0 0 10px}
+  header.hero h1{font-size:30px;line-height:1.18;margin:0 0 8px;font-weight:700}
+  header.hero p{margin:0;color:#cfe0e3;max-width:760px;font-size:15px}
+  nav.tabs{position:sticky;top:0;z-index:20;background:var(--ink);border-bottom:1px solid rgba(255,255,255,.12)}
+  nav.tabs .wrap{display:flex;gap:4px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+  nav.tabs button{
+    background:transparent;color:#bcd3d7;border:0;padding:11px 16px;font-size:14px;
+    cursor:pointer;border-radius:6px 6px 0 0;font-weight:600;
+  }
+  nav.tabs button:hover{color:#fff}
+  nav.tabs button.active{background:var(--bg);color:var(--ink)}
+  section.tab{display:none;padding:34px 0 56px}
+  section.tab.active{display:block}
+  h2{color:var(--ink);font-size:22px;margin:0 0 6px}
+  h3{color:var(--ink);font-size:16px;margin:26px 0 10px}
+  .lead{color:var(--muted);margin:0 0 22px;max-width:780px}
+  /* Bandas */
+  .bands{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .band{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .band .top{background:var(--ink);color:#fff;padding:14px 14px 12px}
+  .band .top .lvl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9fc2c8}
+  .band .top .name{font-size:16px;font-weight:700;margin-top:2px}
+  .band .body{padding:14px}
+  .band .row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .band .row:last-child{border-bottom:0}
+  .band .row span:first-child{color:var(--muted)}
+  .band .row span:last-child{font-weight:700;color:var(--ink)}
+  .crit{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .layers{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .layer{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--panel)}
+  .layer h4{margin:0 0 4px;color:var(--ink);font-size:15px}
+  .layer .pct{font-size:12px;color:var(--ink-2);font-weight:700}
+  .layer ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+  .layer li{margin:3px 0}
+  /* Evaluador */
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px;align-items:start}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px}
+  .field select,.field input{
+    width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-size:14px;
+    background:#fff;color:var(--text);font-family:inherit;
+  }
+  .field select:focus,.field input:focus{outline:2px solid var(--ink-2);border-color:var(--ink-2)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{position:sticky;top:64px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .card .head{background:var(--ink);color:#fff;padding:16px 18px}
+  .card .head .nm{font-size:16px;font-weight:700}
+  .card .head .rl{font-size:13px;color:#bcd3d7}
+  .card .inner{padding:18px}
+  .scorebig{display:flex;align-items:baseline;gap:8px}
+  .scorebig .n{font-size:42px;font-weight:700;color:var(--ink)}
+  .scorebig .o{font-size:15px;color:var(--muted)}
+  .bandpill{display:inline-block;margin-top:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:13px;padding:5px 11px;border-radius:20px}
+  .bar{height:9px;background:var(--panel);border-radius:6px;margin:14px 0 4px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--ink-2)}
+  .splits{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:14px}
+  .kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .kv span:first-child{color:var(--muted)}
+  .kv span:last-child{font-weight:700;color:var(--ink)}
+  .kv.big span:last-child{font-size:17px}
+  .status{margin-top:14px;padding:12px 14px;border-radius:9px;font-weight:700;font-size:14px;text-align:center;color:#fff}
+  .s-ok{background:var(--ok)} .s-warn{background:var(--warn)} .s-bad{background:var(--bad)} .s-crit{background:var(--crit)}
+  .btn{background:var(--ink);color:#fff;border:0;padding:11px 16px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn:hover{background:#013a47}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+  /* Mapa equidad */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  thead th{background:var(--ink);color:#fff;text-align:left;padding:10px;font-weight:600;font-size:12.5px}
+  tbody td{padding:9px 10px;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--panel)}
+  .tag{display:inline-block;padding:3px 9px;border-radius:14px;font-size:11.5px;font-weight:700;color:#fff}
+  .t-ok{background:var(--ok)} .t-warn{background:var(--warn)} .t-bad{background:var(--bad)} .t-crit{background:var(--crit)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 20px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel)}
+  .stat .n{font-size:26px;font-weight:700;color:var(--ink)}
+  .stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .delx{cursor:pointer;color:var(--bad);font-weight:700;border:0;background:none;font-size:15px}
+  .note{font-size:12.5px;color:var(--muted);margin-top:18px;border-left:3px solid var(--ink-2);padding:4px 0 4px 12px}
+  footer{background:var(--panel);border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12.5px}
+  @media(max-width:900px){.bands{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.card{position:static}.layers{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">EMBA · Módulo de Personas · EDEM 2026 · Equipo 3</p>
+    <h1>Sistema de carrera y estructura salarial · Venture</h1>
+    <p>Una herramienta para fijar el salario por criterios objetivos, no por capacidad de negociación. Valor estructural y valor individual se convierten en una puntuación, una banda y un salario objetivo que diagnostica la equidad de cada persona.</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="active" data-tab="modelo">1 · El modelo</button>
+    <button data-tab="evaluador">2 · Evaluador</button>
+    <button data-tab="mapa">3 · Mapa de equidad</button>
+  </div>
+</nav>
+
+<!-- ============ MODELO ============ -->
+<section class="tab active" id="modelo">
+  <div class="wrap">
+    <h2>Cómo funciona el sistema</h2>
+    <p class="lead">Cada persona obtiene una puntuación de 0 a 100 que combina dos capas. El peso del 40% de la capa individual es lo que permite el <strong>crecimiento horizontal</strong>: ser excelente en tu rol sube tu salario sin necesidad de ascender.</p>
+
+    <div class="layers">
+      <div class="layer">
+        <h4>Capa 1 · Valor estructural <span class="pct">— hasta 60 pts (60%)</span></h4>
+        <p style="margin:0;color:var(--muted);font-size:13.5px">Lo que el rol aporta a la empresa, con anclaje en mercado.</p>
+        <ul>
+          <li><strong>Rol Base</strong> (según tabla de mercado del rol): 10–30 pts</li>
+          <li><strong>Impacto en negocio</strong>: 5–20 pts</li>
+          <li><strong>Complejidad</strong>: 2–10 pts</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h4>Capa 2 · Valor individual <span class="pct">— hasta 40 pts (40%)</span></h4>
+        <p style="margin:0;color:var(--muted);font-size:13.5px">Lo que la persona aporta por encima de su rol. Reconoce transversalidad y mérito.</p>
+        <ul>
+          <li><strong>Desempeño</strong> (meritocracia): 3–15 pts</li>
+          <li><strong>Polivalencia</strong> (transversalidad): 2–10 pts</li>
+          <li><strong>Liderazgo</strong> de subárea: 2–10 pts</li>
+          <li><strong>Antigüedad</strong>: 1–5 pts</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Las cuatro bandas salariales</h3>
+    <p class="lead" style="margin-bottom:14px">La puntuación sitúa a la persona en una banda. La banda determina el porcentaje de bonus variable; el salario fijo objetivo se interpola dentro del rango de mercado del rol según la puntuación.</p>
+    <div class="bands" id="bandsGrid"></div>
+
+    <div class="note">
+      El salario objetivo fijo = mínimo de mercado del rol + (puntuación ÷ 100) × (máximo − mínimo de mercado). El bonus variable = salario fijo × % de la banda. El diagnóstico compara el salario actual con el objetivo: por debajo del 85% es prioridad crítica; 85–90% por debajo; 90–110% en rango; por encima del 110% por encima de banda.
+    </div>
+  </div>
+</section>
+
+<!-- ============ EVALUADOR ============ -->
+<section class="tab" id="evaluador">
+  <div class="wrap">
+    <h2>Evaluador de persona</h2>
+    <p class="lead">Rellena los campos y el cálculo se actualiza en vivo. Al final puedes añadir la persona al mapa de equidad del equipo.</p>
+    <div class="grid2">
+      <div>
+        <div class="two">
+          <div class="field">
+            <label>Nombre</label>
+            <input id="f_nombre" type="text" placeholder="Nombre y apellidos" value="Rosa Jiménez Ruiz">
+          </div>
+          <div class="field">
+            <label>Salario actual (€ bruto/año)</label>
+            <input id="f_salario" type="number" value="40000" min="0" step="500">
+          </div>
+        </div>
+        <div class="field">
+          <label>Rol (define el rango de mercado y los puntos de Rol Base)</label>
+          <select id="f_rol"></select>
+        </div>
+
+        <h3 style="margin-top:18px">Capa 1 · Valor estructural</h3>
+        <div class="field">
+          <label>Impacto en negocio</label>
+          <select id="f_impacto"></select>
+        </div>
+        <div class="field">
+          <label>Complejidad</label>
+          <select id="f_complejidad"></select>
+        </div>
+
+        <h3 style="margin-top:18px">Capa 2 · Valor individual</h3>
+        <div class="field">
+          <label>Desempeño (meritocracia)</label>
+          <select id="f_desempeno"></select>
+        </div>
+        <div class="field">
+          <label>Polivalencia (transversalidad)</label>
+          <select id="f_polivalencia"></select>
+        </div>
+        <div class="field">
+          <label>Liderazgo de subárea</label>
+          <select id="f_liderazgo"></select>
+        </div>
+        <div class="field">
+          <label>Antigüedad en Onestic</label>
+          <select id="f_antiguedad"></select>
+        </div>
+
+        <button class="btn" id="addBtn">Añadir al mapa de equidad ▸</button>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div class="nm" id="r_nombre">—</div>
+          <div class="rl" id="r_rol">—</div>
+        </div>
+        <div class="inner">
+          <div class="scorebig"><span class="n" id="r_score">0</span><span class="o">/ 100 puntos</span></div>
+          <div class="bandpill" id="r_band">—</div>
+          <div class="bar"><i id="r_bar" style="width:0%"></i></div>
+          <div class="splits">
+            <span>Estructural: <strong id="r_est">0</strong>/60</span>
+            <span>Individual: <strong id="r_ind">0</strong>/40</span>
+          </div>
+          <div class="kv"><span>Rango de mercado del rol</span><span id="r_rango">—</span></div>
+          <div class="kv big"><span>Salario objetivo (fijo)</span><span id="r_obj">—</span></div>
+          <div class="kv"><span>Bonus variable target</span><span id="r_bonus">—</span></div>
+          <div class="kv"><span>Compensación total objetivo</span><span id="r_total">—</span></div>
+          <div class="kv"><span>Salario actual</span><span id="r_act">—</span></div>
+          <div class="kv"><span>Desviación</span><span id="r_desv">—</span></div>
+          <div class="status s-ok" id="r_status">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAPA EQUIDAD ============ -->
+<section class="tab" id="mapa">
+  <div class="wrap">
+    <h2>Mapa de equidad del equipo</h2>
+    <p class="lead">Visión agregada de las personas evaluadas. Permite priorizar ajustes y detectar inequidades de un vistazo.</p>
+    <div class="stats" id="stats"></div>
+    <table>
+      <thead><tr>
+        <th>Persona</th><th>Rol</th><th>Banda</th><th class="num">Score</th>
+        <th class="num">Salario actual</th><th class="num">Objetivo</th><th class="num">Desviación</th><th>Estado</th><th></th>
+      </tr></thead>
+      <tbody id="mapBody"></tbody>
+    </table>
+    <button class="btn ghost" id="resetBtn" style="margin-top:16px">Reiniciar con ejemplos</button>
+    <div class="note">Los datos viven en esta sesión del navegador y no se guardan en ningún servidor. Para la defensa, basta con dejar la página abierta.</div>
+  </div>
+</section>
+
+<footer><div class="wrap">Equipo 3 · Reto Onestic · EMBA Módulo de Personas, EDEM 2026 · Herramienta orientativa: el foco está en el sistema y el criterio, no en cifras exactas.</div></footer>
+
+<script>
+/* ---------- Datos del modelo (reconciliados desde los dos Excel) ---------- */
+const ROLES = {
+  "QA":                 {min:21000, max:38000, base:10},
+  "Ecommerce Operator": {min:21000, max:38000, base:20},
+  "Analítica y SEO":    {min:25000, max:40000, base:15},
+  "Account Manager":    {min:25000, max:50000, base:25},
+  "Ecommerce Partner":  {min:40000, max:45000, base:30},
+  "Lead de Subárea":    {min:45000, max:55000, base:30}
+};
+const OPTS = {
+  impacto: [["5 · Impacto indirecto",5],["10 · Contribución relevante",10],["15 · Influencia directa en clientes",15],["20 · Impacto crítico en revenue/churn",20]],
+  complejidad: [["2 · Baja",2],["5 · Media",5],["8 · Alta",8],["10 · Muy alta",10]],
+  desempeno: [["3 · Por debajo",3],["7 · Cumple",7],["11 · Supera",11],["15 · Excepcional",15]],
+  polivalencia: [["2 · Una única subárea",2],["5 · Apoyo en otra subárea",5],["8 · Dominio de dos subáreas",8],["10 · Dominio de tres o más",10]],
+  liderazgo: [["2 · Sin liderazgo",2],["5 · Referente informal",5],["8 · Lidera una subárea",8],["10 · Liderazgo estratégico",10]],
+  antiguedad: [["1 · Menos de 1 año",1],["2 · 1–3 años",2],["3 · 3–5 años",3],["4 · 5–8 años",4],["5 · Más de 8 años",5]]
+};
+const BANDS = [
+  {key:"A", name:"Partner Estratégico", min:81, max:100, bonus:0.25, crit:"Ownership total de P&L de grandes cuentas o liderazgo de subárea."},
+  {key:"B", name:"Consultor Avanzado",  min:61, max:80,  bonus:0.18, crit:"Perfiles senior con alta transversalidad y cuentas de crecimiento (Etapa 2+)."},
+  {key:"C", name:"Especialista Profesional", min:41, max:60, bonus:0.12, crit:"Account Managers u operadores autónomos con cuentas estándar (Etapa 2)."},
+  {key:"D", name:"Especialista Junior", min:0,  max:40,  bonus:0.07, crit:"Perfiles con baja polivalencia y cuentas en mantenimiento básico."}
+];
+const eur = n => Math.round(n).toLocaleString("es-ES")+" €";
+
+function bandFor(score){ return BANDS.find(b => score>=b.min && score<=b.max) || BANDS[BANDS.length-1]; }
+function statusFor(actual, obj){
+  const r = actual/obj;
+  if(r < 0.85) return {txt:"PRIORIDAD CRÍTICA", cls:"crit"};
+  if(r < 0.90) return {txt:"POR DEBAJO", cls:"bad"};
+  if(r > 1.10) return {txt:"POR ENCIMA", cls:"warn"};
+  return {txt:"EN RANGO", cls:"ok"};
+}
+function compute(d){
+  const role = ROLES[d.rol];
+  const est = role.base + d.impacto + d.complejidad;            // máx 60
+  const ind = d.desempeno + d.polivalencia + d.liderazgo + d.antiguedad; // máx 40
+  const score = est + ind;                                       // 0–100
+  const band = bandFor(score);
+  const objFijo = role.min + (score/100)*(role.max - role.min);
+  const bonus = objFijo * band.bonus;
+  const total = objFijo + bonus;
+  const desv = d.salario - objFijo;
+  const st = statusFor(d.salario, objFijo);
+  return {est,ind,score,band,objFijo,bonus,total,desv,st,role};
+}
+
+/* ---------- Construir selects y bandas ---------- */
+function fill(id, arr){
+  const s=document.getElementById(id); s.innerHTML="";
+  arr.forEach(([label,val])=>{ const o=document.createElement("option"); o.value=val; o.textContent=label; s.appendChild(o); });
+}
+const rolSel=document.getElementById("f_rol");
+Object.keys(ROLES).forEach(r=>{ const o=document.createElement("option"); o.value=r; o.textContent=r; rolSel.appendChild(o); });
+rolSel.value="Account Manager";
+fill("f_impacto",OPTS.impacto); fill("f_complejidad",OPTS.complejidad);
+fill("f_desempeno",OPTS.desempeno); fill("f_polivalencia",OPTS.polivalencia);
+fill("f_liderazgo",OPTS.liderazgo); fill("f_antiguedad",OPTS.antiguedad);
+// valores iniciales (= ejemplo Rosa Jiménez del Excel)
+document.getElementById("f_impacto").value=20;
+document.getElementById("f_complejidad").value=10;
+document.getElementById("f_desempeno").value=11;
+document.getElementById("f_polivalencia").value=5;
+document.getElementById("f_liderazgo").value=8;
+document.getElementById("f_antiguedad").value=5;
+
+const bg=document.getElementById("bandsGrid");
+BANDS.forEach(b=>{
+  const div=document.createElement("div"); div.className="band";
+  div.innerHTML=`<div class="top"><div class="lvl">Banda ${b.key}</div><div class="name">${b.name}</div></div>
+    <div class="body">
+      <div class="row"><span>Puntuación</span><span>${b.min}–${b.max}</span></div>
+      <div class="row"><span>Bonus variable</span><span>${Math.round(b.bonus*100)}%</span></div>
+      <div class="crit">${b.crit}</div>
+    </div>`;
+  bg.appendChild(div);
+});
+
+/* ---------- Lectura de formulario y render ---------- */
+function readForm(){
+  return {
+    nombre: document.getElementById("f_nombre").value || "Sin nombre",
+    salario: +document.getElementById("f_salario").value || 0,
+    rol: document.getElementById("f_rol").value,
+    impacto:+document.getElementById("f_impacto").value,
+    complejidad:+document.getElementById("f_complejidad").value,
+    desempeno:+document.getElementById("f_desempeno").value,
+    polivalencia:+document.getElementById("f_polivalencia").value,
+    liderazgo:+document.getElementById("f_liderazgo").value,
+    antiguedad:+document.getElementById("f_antiguedad").value
+  };
+}
+function render(){
+  const d=readForm(); const r=compute(d);
+  document.getElementById("r_nombre").textContent=d.nombre;
+  document.getElementById("r_rol").textContent=d.rol;
+  document.getElementById("r_score").textContent=r.score;
+  document.getElementById("r_band").textContent="Banda "+r.band.key+" · "+r.band.name;
+  document.getElementById("r_bar").style.width=r.score+"%";
+  document.getElementById("r_est").textContent=r.est;
+  document.getElementById("r_ind").textContent=r.ind;
+  document.getElementById("r_rango").textContent=eur(r.role.min)+" – "+eur(r.role.max);
+  document.getElementById("r_obj").textContent=eur(r.objFijo);
+  document.getElementById("r_bonus").textContent=Math.round(r.band.bonus*100)+"%  ·  "+eur(r.bonus);
+  document.getElementById("r_total").textContent=eur(r.total);
+  document.getElementById("r_act").textContent=eur(d.salario);
+  const sign=r.desv>=0?"+":"";
+  document.getElementById("r_desv").textContent=sign+eur(r.desv)+" ("+sign+Math.round((d.salario/r.objFijo-1)*100)+"%)";
+  const st=document.getElementById("r_status");
+  st.textContent=r.st.txt; st.className="status s-"+r.st.cls;
+}
+["f_nombre","f_salario","f_rol","f_impacto","f_complejidad","f_desempeno","f_polivalencia","f_liderazgo","f_antiguedad"]
+  .forEach(id=>document.getElementById(id).addEventListener("input",render));
+
+/* ---------- Mapa de equidad ---------- */
+let team=[];
+const SEED=[
+  {nombre:"Rosa Jiménez Ruiz",salario:40000,rol:"Account Manager",impacto:20,complejidad:10,desempeno:11,polivalencia:5,liderazgo:8,antiguedad:5},
+  {nombre:"Marta Gómez",salario:40400,rol:"Account Manager",impacto:15,complejidad:8,desempeno:11,polivalencia:8,liderazgo:8,antiguedad:3},
+  {nombre:"Carlos Ruiz",salario:36000,rol:"Ecommerce Operator",impacto:10,complejidad:5,desempeno:11,polivalencia:5,liderazgo:5,antiguedad:2},
+  {nombre:"Jorge Sanz",salario:58000,rol:"Account Manager",impacto:10,complejidad:5,desempeno:7,polivalencia:2,liderazgo:2,antiguedad:2},
+  {nombre:"Nuevo Empleado (Analítica)",salario:31000,rol:"Analítica y SEO",impacto:10,complejidad:5,desempeno:7,polivalencia:5,liderazgo:2,antiguedad:1}
+];
+function renderMap(){
+  const body=document.getElementById("mapBody"); body.innerHTML="";
+  let counts={ok:0,warn:0,bad:0,crit:0};
+  team.forEach((d,i)=>{
+    const r=compute(d); counts[r.st.cls]++;
+    const sign=r.desv>=0?"+":"";
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${d.nombre}</td><td>${d.rol}</td><td>Banda ${r.band.key}</td>
+      <td class="num">${r.score}</td><td class="num">${eur(d.salario)}</td>
+      <td class="num">${eur(r.objFijo)}</td><td class="num">${sign}${eur(r.desv)}</td>
+      <td><span class="tag t-${r.st.cls}">${r.st.txt}</span></td>
+      <td><button class="delx" data-i="${i}">✕</button></td>`;
+    body.appendChild(tr);
+  });
+  document.querySelectorAll(".delx").forEach(b=>b.onclick=()=>{team.splice(+b.dataset.i,1);renderMap();});
+  const s=document.getElementById("stats");
+  s.innerHTML=`
+    <div class="stat"><div class="n">${team.length}</div><div class="l">Personas</div></div>
+    <div class="stat"><div class="n" style="color:var(--crit)">${counts.crit+counts.bad}</div><div class="l">Por debajo / crítico</div></div>
+    <div class="stat"><div class="n" style="color:var(--ok)">${counts.ok}</div><div class="l">En rango</div></div>
+    <div class="stat"><div class="n" style="color:var(--warn)">${counts.warn}</div><div class="l">Por encima</div></div>`;
+}
+document.getElementById("addBtn").onclick=()=>{
+  team.push(readForm()); renderMap();
+  document.querySelector('[data-tab="mapa"]').click();
+};
+document.getElementById("resetBtn").onclick=()=>{ team=SEED.map(x=>({...x})); renderMap(); };
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll("nav.tabs button").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll("section.tab").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  };
+});
+
+/* init */
+team=SEED.map(x=>({...x}));
+render(); renderMap();
+</script>
+</body>
+</html>
